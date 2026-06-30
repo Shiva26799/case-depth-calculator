@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Case Depth Calculator</title>
+  <style>
+    /* Premium CSS Design System (Light Theme) */
+    :root {
+      --bg-color: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #94a3b8;
+      
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      
+      --accent: #0d9488;
+      --accent-light: #f0fdfa;
+      
+      --danger: #e11d48;
+      --danger-light: #fff1f2;
+      
+      --border-color: #e2e8f0;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+      --radius: 12px;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    input {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .header-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1.5px solid var(--border-color);
+      box-shadow: var(--shadow-md);
+    }
+
+    header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Main Dashboard Grid */
+    .dashboard-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    #cardResultVal {
+      order: 1;
+    }
+    #cardInputs {
+      order: 2;
+    }
+    #cardSteps {
+      order: 3;
+    }
+
+    @media (min-width: 768px) {
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        grid-template-areas: 
+          "inputs results"
+          "inputs steps";
+      }
+      #cardInputs {
+        grid-area: inputs;
+      }
+      #cardResultVal {
+        grid-area: results;
+      }
+      #cardSteps {
+        grid-area: steps;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 4px;
+    }
+
+    /* Form Fields */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      padding: 12px 48px 12px 16px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      color: var(--text-main);
+      background-color: #f8fafc;
+      transition: all 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .input-suffix {
+      position: absolute;
+      right: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input-wrapper input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background-color: var(--card-bg);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    /* Advanced Settings Collapsible */
+    .advanced-toggle {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      align-self: flex-start;
+      padding: 4px 0;
+      transition: color 0.2s;
+    }
+
+    .advanced-toggle:hover {
+      color: var(--primary-hover);
+    }
+
+    .advanced-toggle svg {
+      transition: transform 0.2s ease;
+    }
+
+    .advanced-toggle.active svg {
+      transform: rotate(180deg);
+    }
+
+    .advanced-panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      background-color: #f8fafc;
+      border: 1.5px dashed var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: -4px;
+    }
+
+    .advanced-panel.show {
+      display: flex;
+    }
+
+    /* Validation Warning Alert */
+    .validation-alert {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      background-color: var(--danger-light);
+      border: 1px solid rgba(225, 29, 72, 0.2);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .validation-alert.show {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* Result Ring Widget */
+    .result-widget {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent);
+      background-color: var(--accent-light);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .result-value {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.3s ease;
+    }
+
+    .result-unit {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    /* Step Breakdown Cards */
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .step-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 16px;
+      transition: all 0.2s ease;
+    }
+
+    .step-row:hover {
+      background-color: #f1f5f9;
+      transform: translateX(2px);
+    }
+
+    .step-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .step-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .step-formula {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-light);
+      font-family: monospace;
+    }
+
+    .step-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Formulas Accordion */
+    .accordion {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .accordion-header {
+      width: 100%;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: none;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .accordion-content {
+      display: none;
+      padding: 0 20px 20px 20px;
+      border-top: 1px solid var(--border-color);
+      background-color: #fafafa;
+      border-bottom-left-radius: var(--radius);
+      border-bottom-right-radius: var(--radius);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .accordion-content.show {
+      display: block;
+      animation: slideDown 0.2s ease-out;
+    }
+
+    .accordion-content p {
+      margin-bottom: 10px;
+      margin-top: 12px;
+    }
+
+    .accordion-content ul {
+      list-style-type: none;
+      padding-left: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .accordion-content li {
+      font-family: monospace;
+      background-color: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 4px;
+      border-left: 3px solid var(--primary);
+    }
+
+    /* Buttons Panel */
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: var(--text-muted);
+    }
+
+    .btn-secondary:hover {
+      background-color: #cbd5e1;
+      color: var(--text-main);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background-color: var(--text-main);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* SVG icons */
+    .icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .icon-lg {
+      width: 20px;
+      height: 20px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 8px;
+      }
+      .card {
+        padding: 16px;
+        gap: 16px;
+      }
+      header {
+        margin-bottom: 16px;
+      }
+      header h1 {
+        font-size: 22px;
+      }
+      .result-value {
+        font-size: 32px;
+      }
+      .btn {
+        padding: 10px 16px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <img src="assets/icon.png" alt="Logo" class="header-logo">
+      <h1>Case Depth Calculator</h1>
+      <p>Offline Linear Interpolation Tool for Effective Case Depth (ECD)</p>
+    </header>
+
+    <div class="dashboard-grid">
+      <!-- Calculated ECD Card -->
+      <div id="cardResultVal" class="card">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2zm0 8H7v-2h10v2z"/>
+          </svg>
+          Calculated Effective Case Depth
+        </div>
+
+        <div class="result-widget">
+          <span class="result-badge">Effective Case Depth (ECD)</span>
+          <div id="resultVal" class="result-value">---</div>
+          <span class="result-unit">mm</span>
+        </div>
+      </div>
+
+      <!-- Input Section Card -->
+      <div id="cardInputs" class="card">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h6V7h-6V5h-2v6h2V9z"/>
+          </svg>
+          Input Parameters
+        </div>
+
+        <!-- Validation warning container -->
+        <div id="validationWarning" class="validation-alert">
+          <svg class="icon icon-lg" viewBox="0 0 24 24">
+            <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+          </svg>
+          <span id="warningText">Please enter valid numeric inputs.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="baseVal">Higher Value Distance (C2)</label>
+          <div class="input-wrapper">
+            <input type="number" id="baseVal" value="0.7" step="any" inputmode="decimal">
+            <span class="input-suffix">mm</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="higherVal">Higher Value (D2)</label>
+          <div class="input-wrapper">
+            <input type="number" id="higherVal" placeholder="e.g. 522" step="any" inputmode="decimal" required>
+            <span class="input-suffix">HV</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cutOff">Cut Off (D3)</label>
+          <div class="input-wrapper">
+            <input type="number" id="cutOff" placeholder="e.g. 513" step="any" inputmode="decimal" required>
+            <span class="input-suffix">HV</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="lowerVal">Lower Value (D4)</label>
+          <div class="input-wrapper">
+            <input type="number" id="lowerVal" placeholder="e.g. 500" step="any" inputmode="decimal" required>
+            <span class="input-suffix">HV</span>
+          </div>
+        </div>
+
+        <!-- Collapsible Advanced Settings -->
+        <button id="advancedToggle" class="advanced-toggle" type="button">
+          <svg class="icon" viewBox="0 0 24 24" style="width: 14px; height: 14px;">
+            <path d="M7 10l5 5 5-5z"/>
+          </svg>
+          Advanced Settings (Interval)
+        </button>
+
+        <div id="advancedPanel" class="advanced-panel">
+          <div class="form-group">
+            <label for="stepVal">Step Interval (B multiplier)</label>
+            <div class="input-wrapper">
+              <input type="number" id="stepVal" value="0.1" step="any" inputmode="decimal">
+              <span class="input-suffix">mm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="button-group">
+          <button id="btnReset" class="btn btn-secondary">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+            </svg>
+            Reset
+          </button>
+          <button id="btnCopy" class="btn btn-primary">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+            </svg>
+            Copy Report
+          </button>
+        </div>
+      </div>
+
+      <!-- Calculation Steps Card -->
+      <div id="cardSteps" class="card">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+          </svg>
+          Calculation Steps
+        </div>
+
+        <div class="steps-container">
+          <div class="step-row">
+            <div class="step-info">
+              <span class="step-name">Step A (HV)</span>
+              <span class="step-formula">Higher Value - Lower Value</span>
+            </div>
+            <div id="valStepA" class="step-value">---</div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-info">
+              <span class="step-name">Step B (HV/mm)</span>
+              <span class="step-formula">Step A / Step Interval</span>
+            </div>
+            <div id="valStepB" class="step-value">---</div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-info">
+              <span class="step-name">Step C (HV)</span>
+              <span class="step-formula">Higher Value - Cut Off</span>
+            </div>
+            <div id="valStepC" class="step-value">---</div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-info">
+              <span class="step-name">Calculation (mm)</span>
+              <span class="step-formula">Step C / Step B</span>
+            </div>
+            <div id="valCalc" class="step-value">---</div>
+          </div>
+        </div>
+
+        <!-- Formulas Accordion -->
+        <div class="accordion">
+          <button id="accordionToggle" class="accordion-header">
+            How is this calculated?
+            <svg class="icon" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+              <path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/>
+            </svg>
+          </button>
+          <div id="accordionContent" class="accordion-content">
+            <p>This tool computes the Effective Case Depth (ECD) using linear interpolation between the Higher Value and Lower Value over the Step Interval (default 0.1 mm):</p>
+            <ul>
+              <li><strong>A</strong> = Higher - Lower [HV]</li>
+              <li><strong>B</strong> = A / Step Interval [HV/mm]</li>
+              <li><strong>C</strong> = Higher - Cut Off [HV]</li>
+              <li><strong>Calculation</strong> = C / B [mm]</li>
+              <li><strong>ECD</strong> = Higher Value Distance + Calculation [mm]</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Toast Notification alert -->
+  <div id="toast" class="toast">
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+    </svg>
+    Report copied to clipboard!
+  </div>
+
+  <script>
+    // State management & UI references
+    const higherInput = document.getElementById('higherVal');
+    const cutOffInput = document.getElementById('cutOff');
+    const lowerInput = document.getElementById('lowerVal');
+    
+    const baseInput = document.getElementById('baseVal');
+    const stepInput = document.getElementById('stepVal');
+    
+    const advancedToggle = document.getElementById('advancedToggle');
+    const advancedPanel = document.getElementById('advancedPanel');
+    
+    const accordionToggle = document.getElementById('accordionToggle');
+    const accordionContent = document.getElementById('accordionContent');
+    
+    const validationWarning = document.getElementById('validationWarning');
+    const warningText = document.getElementById('warningText');
+    
+    const btnReset = document.getElementById('btnReset');
+    const btnCopy = document.getElementById('btnCopy');
+    
+    // Result displays
+    const resultVal = document.getElementById('resultVal');
+    const valStepA = document.getElementById('valStepA');
+    const valStepB = document.getElementById('valStepB');
+    const valStepC = document.getElementById('valStepC');
+    const valCalc = document.getElementById('valCalc');
+    const toast = document.getElementById('toast');
+
+    // Toggle advanced settings
+    advancedToggle.addEventListener('click', () => {
+      advancedToggle.classList.toggle('active');
+      advancedPanel.classList.toggle('show');
+    });
+
+    // Toggle formula accordion
+    accordionToggle.addEventListener('click', () => {
+      accordionContent.classList.toggle('show');
+      const icon = accordionToggle.querySelector('svg');
+      if (accordionContent.classList.contains('show')) {
+        icon.style.transform = 'rotate(180deg)';
+      } else {
+        icon.style.transform = 'rotate(0deg)';
+      }
+    });
+
+    // Setup input event listeners for real-time calculations
+    [higherInput, cutOffInput, lowerInput, baseInput, stepInput].forEach(input => {
+      input.addEventListener('input', calculate);
+    });
+
+    // Main calculation logic
+    function calculate() {
+      // Clear previous states
+      hideWarning();
+      
+      const higher = parseFloat(higherInput.value);
+      const cutOff = parseFloat(cutOffInput.value);
+      const lower = parseFloat(lowerInput.value);
+      
+      const base = parseFloat(baseInput.value) || 0;
+      const interval = parseFloat(stepInput.value) || 0.1;
+
+      // Check if inputs are numbers
+      if (isNaN(higher) || isNaN(cutOff) || isNaN(lower)) {
+        resetResultsDisplay();
+        return;
+      }
+
+      // Validations
+      if (higher <= lower) {
+        showWarning("Higher Value must be strictly greater than Lower Value.");
+        resetResultsDisplay();
+        return;
+      }
+
+      if (cutOff > higher || cutOff < lower) {
+        showWarning("Cut Off must lie between Lower Value and Higher Value.");
+        resetResultsDisplay();
+        return;
+      }
+
+      if (interval <= 0) {
+        showWarning("Step Interval must be greater than zero.");
+        resetResultsDisplay();
+        return;
+      }
+
+      // Calculations
+      const aVal = higher - lower;
+      const bVal = aVal / interval;
+      const cVal = higher - cutOff;
+      
+      if (bVal === 0) {
+        showWarning("Calculation error: division by zero in step B.");
+        resetResultsDisplay();
+        return;
+      }
+      
+      const calcVal = cVal / bVal;
+      const ecdVal = base + calcVal;
+
+      // Update Displays
+      valStepA.textContent = isNaN(aVal) ? '---' : formatNum(aVal) + ' HV';
+      valStepB.textContent = isNaN(bVal) ? '---' : formatNum(bVal) + ' HV/mm';
+      valStepC.textContent = isNaN(cVal) ? '---' : formatNum(cVal) + ' HV';
+      valCalc.textContent = isNaN(calcVal) ? '---' : formatNum(calcVal, 5) + ' mm';
+      
+      // Animate result change
+      resultVal.style.color = 'var(--accent)';
+      resultVal.textContent = formatNum(ecdVal, 5);
+      setTimeout(() => {
+        resultVal.style.color = 'var(--primary)';
+      }, 300);
+    }
+
+    // Number formatter utility
+    function formatNum(num, decimals = 2) {
+      if (isNaN(num)) return '---';
+      
+      // Limit precision to avoid float arithmetic issues
+      const factor = Math.pow(10, decimals);
+      const rounded = Math.round((num + Number.EPSILON) * factor) / factor;
+      return rounded.toFixed(decimals);
+    }
+
+    function resetResultsDisplay() {
+      resultVal.textContent = '---';
+      valStepA.textContent = '---';
+      valStepB.textContent = '---';
+      valStepC.textContent = '---';
+      valCalc.textContent = '---';
+    }
+
+    function showWarning(message) {
+      warningText.textContent = message;
+      validationWarning.classList.add('show');
+    }
+
+    function hideWarning() {
+      validationWarning.classList.remove('show');
+    }
+
+    // Reset button handler
+    btnReset.addEventListener('click', () => {
+      higherInput.value = '';
+      cutOffInput.value = '';
+      lowerInput.value = '';
+      baseInput.value = '0.7';
+      stepInput.value = '0.1';
+      resetResultsDisplay();
+      hideWarning();
+    });
+
+    // Copy Report handler
+    btnCopy.addEventListener('click', () => {
+      const higher = higherInput.value;
+      const cutOff = cutOffInput.value;
+      const lower = lowerInput.value;
+      
+      if (!higher || !cutOff || !lower || resultVal.textContent === '---') {
+        showWarning("Please complete the calculation before copying a report.");
+        return;
+      }
+
+      const reportText = 
+`--- CASE DEPTH CALCULATION REPORT ---
+Inputs:
+  Higher Value Distance = ${baseInput.value} mm
+  Higher Value          = ${higher} HV
+  Cut Off               = ${cutOff} HV
+  Lower Value           = ${lower} HV
+  Step Interval         = ${stepInput.value} mm
+
+Calculation Details:
+  Step A (Higher - Lower)     = ${valStepA.textContent}
+  Step B (Step A / Interval)  = ${valStepB.textContent}
+  Step C (Higher - Cut Off)   = ${valStepC.textContent}
+  Calculation (Step C / B)    = ${valCalc.textContent}
+
+Result:
+  Effective Case Depth (ECD) = ${resultVal.textContent} mm
+-------------------------------------`;
+
+      navigator.clipboard.writeText(reportText).then(() => {
+        showToast();
+      }).catch(err => {
+        console.error("Clipboard copy failed:", err);
+        // Fallback for WebView/Browsers that block navigator.clipboard:
+        const textarea = document.createElement("textarea");
+        textarea.value = reportText;
+        textarea.style.position = "fixed";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand("copy");
+          showToast();
+        } catch (e) {
+          alert("Failed to copy report. Please copy the values manually.");
+        }
+        document.body.removeChild(textarea);
+      });
+    });
+
+    function showToast() {
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2500);
+    }
+  </script>
+</body>
+</html>
